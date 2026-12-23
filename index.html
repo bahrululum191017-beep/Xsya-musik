@@ -879,8 +879,14 @@ if(view==='home')render();
 #off audio{width:100%;margin:10px 0}
 #off .r{display:flex;gap:8px;margin:8px 0}#off .r button{padding:14px;border-radius:14px;border:0;background:#21232e;color:#fff;font:inherit;text-align:left}
 #off .r .t{flex:1;min-width:0;overflow-wrap:anywhere}
+#off{background:radial-gradient(120% 80% at 50% -10%,#1a1740,#0a0a13 60%);padding:20px 20px 60px}
+#off h2{margin:28px 0 12px}#off p{color:var(--mut)}
+#off input[type=search]{padding:16px 22px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);outline-color:var(--acc)}
+#off audio{border-radius:999px}
+#off .r button{border-radius:22px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14)}
+#off .r button:not(.t){border-radius:999px;font-weight:600}
 </style>
-<div id="off" role="dialog" aria-label="Lagu offline"><button class="xcard" id="ox">Tutup</button><h2>Cari di Jamendo</h2><form id="jf"><input type="search" id="jq" placeholder="Judul atau artis" aria-label="Cari lagu Jamendo"><button class="xcard">Cari</button></form><p id="js" role="status"></p><div id="jl"></div><h2>Offline</h2><p>Simpan file lagu dari HP, bisa diputar tanpa internet.</p><button class="xcard" id="oa">Tambah file lagu</button><input type="file" id="of" accept="audio/*" multiple hidden><audio id="oau" controls></audio><div id="ol"></div></div>
+<div id="off" role="dialog" aria-label="Lagu offline"><button class="btn gray" id="ox">Tutup</button><h2>Cari di Jamendo</h2><form id="jf"><input type="search" id="jq" placeholder="Judul atau artis" aria-label="Cari lagu Jamendo"><button class="btn acc" style="margin-top:10px">Cari</button></form><p id="js" role="status"></p><div id="jl"></div><h2>Offline</h2><p>Simpan file lagu dari HP, bisa diputar tanpa internet.</p><button class="btn acc" id="oa">Tambah file lagu</button><input type="file" id="of" accept="audio/*" multiple hidden><audio id="oau" controls></audio><div id="ol"></div></div>
 <script>
 (()=>{
 const q=i=>document.getElementById(i),au=q('oau'),box=q('off');let db,list=[],cur=-1,url,since=0,queue=[];
