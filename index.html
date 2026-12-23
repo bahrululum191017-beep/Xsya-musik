@@ -870,5 +870,45 @@ const old=home;home=function(){old();const b=document.createElement('button');b.
 if(view==='home')render();
 })();
 </script>
+<style>
+.xcard{display:flex;align-items:center;gap:18px;width:100%;margin:10px 0;padding:18px 22px;border-radius:20px;background:#21232e;border:1px solid #ffffff1c;color:#fff;text-align:left;font:inherit;cursor:pointer}
+.xcard svg{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.xcard b{display:block;font-size:17px}.xcard small{display:block;color:#b5a999;font-size:14px}
+#off{position:fixed;inset:0;z-index:9999;background:#100d0b;color:#fff;overflow:auto;padding:20px;display:none}
+#off.on{display:block}#off audio{width:100%;margin:10px 0}
+#off .r{display:flex;gap:8px;margin:8px 0}#off .r button{padding:14px;border-radius:14px;border:0;background:#21232e;color:#fff;font:inherit;text-align:left}
+#off .r .t{flex:1;min-width:0;overflow-wrap:anywhere}
+</style>
+<div id="off" role="dialog" aria-label="Lagu offline"><button class="xcard" id="ox">Tutup</button><h2>Offline</h2><p>Simpan file lagu dari HP, bisa diputar tanpa internet.</p><button class="xcard" id="oa">Tambah file lagu</button><input type="file" id="of" accept="audio/*" multiple hidden><audio id="oau" controls></audio><div id="ol"></div></div>
+<script>
+(()=>{
+const q=i=>document.getElementById(i),au=q('oau'),box=q('off');let db,list=[],cur=-1,url,since=0;
+const yt=()=>window.KhatifyControl;
+const ready=new Promise((ok,no)=>{const r=indexedDB.open('xsya-offline',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{autoIncrement:true});r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>no(r.error)});
+const fail=()=>alert('Penyimpanan gagal. Cek ruang HP atau jangan pakai mode privat.');
+async function load(){await ready;const t=db.transaction('s').objectStore('s'),v=t.getAll(),k=t.getAllKeys();
+ k.onsuccess=()=>{list=v.result.map((f,i)=>({f:f.f,n:f.n,k:k.result[i]}));draw()}}
+function draw(){q('ol').replaceChildren(...list.map((s,i)=>{const d=document.createElement('div');d.className='r';
+ const a=document.createElement('button');a.className='t';a.textContent=s.n;a.onclick=()=>play(i);
+ const x=document.createElement('button');x.textContent='Hapus';x.onclick=()=>{const tx=db.transaction('s','readwrite');tx.objectStore('s').delete(s.k);tx.oncomplete=()=>{au.pause();cur=-1;load()}};
+ d.append(a,x);return d}))}
+function play(i){if(!list.length)return;cur=(i+list.length)%list.length;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(list[cur].f);au.src=url;au.play()}
+au.onplay=()=>{since=Date.now();try{yt().pause()}catch(e){}try{navigator.mediaSession.metadata=new MediaMetadata({title:list[cur].n,artist:'Offline'})}catch(e){}};
+au.onended=()=>play(cur+1);
+setInterval(()=>{try{if(!au.paused&&Date.now()-since>2000&&yt().state().playing)au.pause()}catch(e){}},1000);
+const local=()=>cur>=0&&(!au.paused||!yt().state().playing);
+for(const [a,l,y] of [['play',()=>au.play(),()=>yt().play()],['pause',()=>au.pause(),()=>yt().pause()],['nexttrack',()=>play(cur+1),()=>yt().next()],['previoustrack',()=>play(cur-1),()=>yt().prev()]])
+ try{navigator.mediaSession.setActionHandler(a,()=>local()?l():y())}catch(e){}
+q('oa').onclick=()=>q('of').click();
+q('of').onchange=async e=>{try{await ready;const tx=db.transaction('s','readwrite');for(const f of e.target.files)tx.objectStore('s').add({f,n:f.name.replace(/\.[^.]+$/,'')});tx.oncomplete=load;tx.onerror=tx.onabort=fail}catch(x){fail()}e.target.value=''};
+q('ox').onclick=()=>box.classList.remove('on');
+const card=(b,icon,t,s)=>{b.className='xcard';b.style.margin='';b.innerHTML='<svg viewBox="0 0 24 24">'+icon+'</svg><span><b>'+t+'</b><small>'+s+'</small></span>'};
+function style(){const p=[...document.querySelectorAll('button.btn')].find(b=>b.textContent.trim()==='Buat poster lagu');if(!p)return;
+ card(p,'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>','Buat poster lagu','Poster gambar siap unggah');
+ const o=document.createElement('button');card(o,'<path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/>','Offline','Putar file lagu dari HP');
+ o.onclick=()=>{box.classList.add('on');load().catch(fail)};p.after(o)}
+new MutationObserver(style).observe(document.body,{childList:true,subtree:true});style();
+})();
+</script>
 </body>
 </html>
