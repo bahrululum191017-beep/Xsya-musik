@@ -1137,5 +1137,32 @@ new MutationObserver(()=>{b.hidden=f.hidden;if(f.hidden)set(false)}).observe(f,{
 #xfs svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #xm .f.big #xfs{top:14px;right:14px;background:#000000a6}
 </style>
+<style>
+#mI{border-radius:50%;object-fit:cover;animation:xvin 8s linear infinite paused}
+body.spin #mI{animation-play-state:running}
+@keyframes xvin{to{transform:rotate(360deg)}}
+#mb{width:48px;height:48px;padding:0;border-radius:50%;justify-content:center}
+#mb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<script>
+(()=>{
+const m=document.getElementById('mb');m.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v11h5v-6h4v6h5V10"/></svg>';m.setAttribute('aria-label','Ganti mode');
+let job;
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.pp,[data-act="pp"]'))return;
+ clearInterval(job);
+ if(!cur||playing)return;
+ if(!ready)toast('Pemutar masih dimuat, sebentar...');
+ let n=0,tried=false;
+ job=setInterval(()=>{try{n++;
+  if(playing||n>40){clearInterval(job);if(!playing)toast('Belum bisa diputar. Cek internet lalu tekan play lagi.');return}
+  if(!ready)return;
+  const st=P.getPlayerState();if(st===3)return;
+  if(!tried){tried=true;P.playVideo();return}
+  if(n%6===0)P.loadVideoById({videoId:cur.id,startSeconds:P.getCurrentTime()||0});
+ }catch(x){}},500);
+},true);
+})();
+</script>
 </body>
 </html>
