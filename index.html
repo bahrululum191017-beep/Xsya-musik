@@ -265,26 +265,12 @@ body{background:radial-gradient(120% 80% at 50% -10%,#1a1740,#0a0a13 60%) fixed}
 .sp-bar{width:140px;height:4px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden;position:relative;margin-top:10px}
 .sp-bar:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--acc),#a78bfa);transform-origin:left;animation:ldb 2.1s var(--ease) both}
 @keyframes ldb{from{transform:scaleX(0)}}
-/* auth */
-.auth{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;overflow:auto;background:rgba(8,8,16,.55);backdrop-filter:blur(36px) saturate(170%);-webkit-backdrop-filter:blur(36px) saturate(170%);opacity:0;pointer-events:none;transform:scale(1.04);filter:blur(10px);transition:opacity .6s var(--ease),transform .7s var(--ease),filter .6s}
-.auth.show{opacity:1;pointer-events:auto;transform:none;filter:none}
-.auth-card{width:min(420px,100%);border-radius:38px;padding:28px 24px;text-align:center;display:flex;flex-direction:column;gap:12px}
-.auth-card .alogo{width:84px;height:84px;margin:0 auto}
-.auth-card .brand{font-size:38px;align-self:center}
-.auth-card .sub{margin:0 0 4px;font-size:14px}
-.auth-card .fld{margin:0;text-align:left}
-.auth-card .btn{justify-content:center;width:100%}
-.gbtn{background:#fff;color:#1f1f1f}
-.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px}
-.or:before,.or:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.16)}
-.link{color:var(--acc);font-weight:600;padding:6px;font-size:14px}
 @media (max-width:900px){
 .tab{padding:7px 7px;font-size:10px}
 #tabs{gap:0}
 .nav{max-width:calc(100% - 12px)}
 .top h1{font-size:30px}
 .feat{min-height:260px}
-.auth-card{padding:24px 18px}
 }
 
 /* fix: overlay kaca bocor karena .cv belum positioned */
@@ -310,9 +296,23 @@ body{background:radial-gradient(120% 80% at 50% -10%,#1a1740,#0a0a13 60%) fixed}
 #bg{filter:blur(40px) brightness(.55)!important}
 .np{backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
 @keyframes pin{from{opacity:0}to{opacity:1}}
-#wa{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:24px;background:rgba(0,0,0,.7)}
-#wa div{width:min(340px,100%);padding:24px;border-radius:24px;background:#171726;text-align:center}
-#wa a{display:block;margin:16px 0 12px;padding:13px;border-radius:99px;background:#25d366;color:#06200f;font-weight:700;text-decoration:none}
+
+/* animasi pembuka */
+.splash{background:#0a0a13;transition:opacity .5s}
+.splash.out{transform:none;filter:none}
+.vin{width:170px;height:170px;animation:vin 2.1s cubic-bezier(.2,.7,.2,1) both}
+.vin svg{width:100%;height:100%;display:block}
+@keyframes vin{from{transform:translateY(40px) rotate(-540deg);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
+.splash .brand{filter:none;animation:rise .7s .5s both}
+.tag{animation:rise .7s .8s both}
+/* ringan untuk HP */
+@media (max-width:900px){
+.glass,.nav,.gb,.kt{backdrop-filter:blur(min(var(--blur),6px))!important;-webkit-backdrop-filter:blur(min(var(--blur),6px))!important}
+.np{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0e0e1a}
+.blobs{display:none}
+#bg{filter:blur(20px) brightness(.5)!important}
+.brand{animation:none;filter:none}
+}
 </style>
 </head>
 <body>
@@ -388,18 +388,7 @@ body{background:radial-gradient(120% 80% at 50% -10%,#1a1740,#0a0a13 60%) fixed}
 <div id="modal" class="modal"><div class="msheet glass" id="ms"></div></div>
 <div id="toast" class="toast glass" role="status"></div>
 <input type="file" id="bk" accept="application/json" hidden><input type="file" id="avf" accept="image/*" hidden>
-<div id="splash" class="splash"><div class="sp-logo" data-logo></div><div class="brand">Xsya</div><p class="tag">Musik dalam kaca cair</p><i class="sp-bar"></i></div>
-<div id="auth" class="auth"><div class="auth-card glass spec">
- <div class="alogo" data-logo></div><div class="brand">Xsya</div>
- <p class="sub">Masuk untuk menyimpan playlist, favorit, dan melanjutkan lagu terakhir di semua perangkat.</p>
- <button class="btn gbtn" data-x="google"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 6.7-9.9 7-17.1z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.9 2.3-8.6 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Lanjutkan dengan Google</button>
- <div class="or"><span>atau pakai email</span></div>
- <form id="af" style="display:flex;flex-direction:column;gap:10px"><input class="fld" id="ae" type="email" placeholder="Email" autocomplete="email" required><input class="fld" id="ap" type="password" placeholder="Kata sandi (min. 6 karakter)" autocomplete="current-password" minlength="6" required><button class="btn main" id="asub" type="submit">Masuk</button></form>
- <div style="display:flex;justify-content:space-between"><button class="link" data-x="amode" id="amode">Belum punya akun? Daftar</button><button class="link" data-x="reset">Lupa sandi?</button></div>
- <button class="btn glass" data-x="guest">Lanjut sebagai Tamu</button>
-</div></div>
-
-
+<div id="splash" class="splash"><div class="vin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="68 68 376 376"><circle cx="256" cy="256" r="188" fill="#141414"/><circle cx="256" cy="256" r="166" fill="none" stroke="#3a3a3a" stroke-width="1.5"/><circle cx="256" cy="256" r="146" fill="none" stroke="#3a3a3a" stroke-width="1.5"/><circle cx="256" cy="256" r="126" fill="none" stroke="#3a3a3a" stroke-width="1.5"/><circle cx="256" cy="256" r="100" fill="#f2eee3"/><path d="M218 214L294 298M294 214L218 298" stroke="#141414" stroke-width="26"/><circle cx="256" cy="256" r="6" fill="#f2eee3"/></svg></div><div class="brand">Xsya</div><p class="tag">Musik dalam kaca cair</p><i class="sp-bar"></i></div>
 <script>
 const DEFAULT_KEY='AIzaSyB6HMNcksn8PfOwYuHoggP043tyTxtSLCA';
 const $=s=>document.querySelector(s);
@@ -409,8 +398,8 @@ const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s||'';retur
 const fmt=s=>isFinite(s)&&s>0?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const th=(id,q='mq')=>`https://i.ytimg.com/vi/${id}/${q}default.jpg`;
-let S={liked:[],pls:[],recent:[],key:'',name:'',bio:'',avatar:'',since:Date.now(),plays:0,secs:0,set:{sfx:true,drops:false,acc:'#4cc3ff',blur:12,results:20}};
-try{const o=JSON.parse(localStorage.getItem('kh')||'{}');Object.assign(S,o);S.set=Object.assign({sfx:true,drops:false,acc:'#4cc3ff',blur:12,results:20},o.set)}catch(e){}
+let S={liked:[],pls:[],recent:[],key:'',name:'',bio:'',avatar:'',since:Date.now(),plays:0,secs:0,set:{sfx:true,drops:false,acc:'#4cc3ff',blur:8,results:20}};
+try{const o=JSON.parse(localStorage.getItem('kh')||'{}');Object.assign(S,o);S.set=Object.assign({sfx:true,drops:false,acc:'#4cc3ff',blur:8,results:20},o.set)}catch(e){}
 const save=()=>{try{localStorage.setItem('kh',JSON.stringify(S))}catch(e){}window.cloudHook&&cloudHook()};
 const KEY=()=>S.key||DEFAULT_KEY;
 function applySet(){const r=document.documentElement.style;r.setProperty('--acc',S.set.acc);r.setProperty('--blur',S.set.blur+'px');document.body.classList.toggle('nodrops',!S.set.drops)}
@@ -644,14 +633,11 @@ let lastSlot='';
 function tick(){const t=T(),c=$('#clk');if(c)c.textContent=clk();const g=$('#grt');if(g)g.textContent=t.g+(S.name?', '+S.name:'');
   if(lastSlot!==t.n){const was=lastSlot;lastSlot=t.n;document.documentElement.style.setProperty('--b1',t.b);if(was&&view==='home')home()}}
 setInterval(tick,1000);
-applySet();pp();render();tick();
+applySet();pp();
 </script>
 
 <script>
-/* ===== Xsya v2: Firebase, akun, riwayat, resume, bridge Android ===== */
-/* ISI konfigurasi dari Firebase Console > Project settings > Your apps > Web app */
-const FIREBASE_CONFIG={apiKey:'AIzaSyBE84jXvl6-24zZR8c72L5XF6IcukYZK3o',authDomain:'khatify-4f207.firebaseapp.com',projectId:'khatify-4f207',storageBucket:'khatify-4f207.firebasestorage.app',messagingSenderId:'377587140872',appId:'1:377587140872:web:025f2aef6c4533a2fc04bd'};
-const fbOK=()=>!/^ISI_/.test(FIREBASE_CONFIG.apiKey);
+/* ===== Xsya v2: riwayat, resume, bridge Android ===== */
 S.hist=S.hist||[];S.last=S.last||null;
 const LOGO=`<svg class="logo-svg" viewBox="0 0 120 120"><rect class="lg-disc" x="6" y="6" width="108" height="108" rx="34" fill="#fff"/><rect x="6" y="6" width="108" height="108" rx="34" fill="url(#lgH)" opacity=".55"/><g fill="none" stroke="url(#lgG)" stroke-linecap="round"><path class="lg-stem" d="M38 32V88" stroke-width="13"/><path class="lg-a" d="M54 62L82 34" stroke-width="12"/><path class="lg-a" d="M54 58L82 88" stroke-width="12"/></g><circle class="lg-dot" cx="90" cy="61" r="6.5" fill="url(#lgG)"/></svg>`;
 document.querySelectorAll('[data-logo]').forEach(e=>e.innerHTML=LOGO);
@@ -695,61 +681,10 @@ function idPl(){const t=T(),h=V.querySelector('.hrow'),s=V.querySelector('.sec h
   h.innerHTML=L.map(c=>`<div class="card" data-act="mood" data-q="${esc(c[1])}"><div class="cv" style="background:linear-gradient(135deg,${c[2]})"><i class="kt">Playlist</i><b class="ct">${esc(c[0])}</b></div><b>${esc(c[0])}</b><span>${esc(c[3])}</span></div>`).join('')+S.pls.map(p=>pcard(p.id,p.name,p.tracks)).join('')}
 const _home=home;
 home=function(){_home();idPl();const l=S.last,t=l&&l.q&&l.q[l.i||0];if(t&&!playing){V.querySelector('.top').insertAdjacentHTML('afterend',`<button class="resume glass spec" data-x="resume"><img src="${th(t.id)}" alt=""><span class="meta"><small>Lanjutkan mendengarkan</small><b>${esc(t.t)}</b><span>${esc(t.a)}</span></span><span class="go">${ico('play','f')}</span></button>`)}};
-function acctHTML(){const u=user;return `<section class="set glass"><h3>Akun</h3><div class="srow"><div><b>${u?esc(u.displayName||u.email):'Mode Tamu'}</b><span class="mut">${u?esc(u.email||'')+' · tersinkron ke Firebase':'Data hanya tersimpan di perangkat ini'}</span></div>${u?'<button class="btn glass" data-x="out">Keluar</button>':'<button class="btn acc" data-x="login">Masuk</button>'}</div>${u?'<div class="srow"><div><b>Sinkron sekarang</b><span class="mut">Playlist, favorit, riwayat, dan lagu terakhir</span></div><button class="btn glass" data-x="sync">Sinkron</button></div>':''}</section>`}
-const _st=settings;
-settings=function(){_st();V.querySelector('.sub').insertAdjacentHTML('afterend',acctHTML())};
-
-/* Firebase */
-let fb=null,user=null,lastPush=0,pt;
-async function fbInit(){if(fb)return fb;const b='https://www.gstatic.com/firebasejs/10.12.2/';
-  const [A,Au,Fs]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
-  const app=A.initializeApp(FIREBASE_CONFIG);fb={Au,Fs,auth:Au.getAuth(app),db:Fs.getFirestore(app)};return fb}
-async function needFb(){if(!fbOK()){toast('Firebase belum dikonfigurasi. Isi FIREBASE_CONFIG di kode.');return null}
-  try{return await fbInit()}catch(e){toast('Gagal memuat Firebase. Periksa koneksi.');return null}}
-const CK=['liked','pls','recent','hist','last','name','bio','set'];
-window.cloudHook=()=>{if(!user||!fb||noCloud)return;clearTimeout(pt);pt=setTimeout(push,Math.max(2500,20000-(Date.now()-lastPush)))};
-async function push(){if(!user||!fb)return;lastPush=Date.now();const o={updated:Date.now()};CK.forEach(k=>o[k]=S[k]);
-  try{await fb.Fs.setDoc(fb.Fs.doc(fb.db,'users',user.uid),JSON.parse(JSON.stringify(o)))}catch(e){console.warn('Sinkron gagal',e)}}
-const uni=(a,b)=>{const m=new Map();[...(a||[]),...(b||[])].forEach(x=>x&&!m.has(x.id)&&m.set(x.id,x));return[...m.values()]};
-async function pull(){noCloud=1;try{const r=await fb.Fs.getDoc(fb.Fs.doc(fb.db,'users',user.uid)),first=S.cloudUid!==user.uid;
-    if(r.exists()){const c=r.data();
-      if(first){S.liked=uni(S.liked,c.liked);S.pls=uni(S.pls,c.pls);S.recent=uni(S.recent,c.recent).slice(0,20);
-        const m=new Map();[...S.hist,...(c.hist||[])].forEach(h=>m.set(h.t.id+'|'+h.at,h));S.hist=[...m.values()].sort((a,b)=>b.at-a.at).slice(0,200)}
-      else{S.liked=c.liked||[];S.pls=c.pls||[];S.recent=c.recent||[];S.hist=c.hist||[]}
-      if(c.name)S.name=c.name;if(c.bio)S.bio=c.bio;if(c.set)S.set=Object.assign({},S.set,c.set);if(c.last&&!playing)S.last=c.last}
-    S.cloudUid=user.uid;save();applySet();render();
-    if(!playing){cur=null;Q=[];resume()}
-    if(first||!r.exists()){noCloud=0;await push()}}
-  catch(e){console.warn(e);toast('Gagal mengambil data cloud. Cek aturan Firestore.')}noCloud=0}
-
-/* Auth UI */
-const showAuth=()=>$('#auth').classList.add('show'),hideAuth=()=>$('#auth').classList.remove('show');
-const authErr=e=>({'auth/invalid-credential':'Email atau kata sandi salah','auth/wrong-password':'Email atau kata sandi salah','auth/user-not-found':'Akun tidak ditemukan','auth/email-already-in-use':'Email sudah terdaftar, silakan masuk','auth/weak-password':'Kata sandi minimal 6 karakter','auth/invalid-email':'Format email tidak valid','auth/network-request-failed':'Jaringan bermasalah','auth/unauthorized-domain':'Domain belum diizinkan di Firebase Authentication','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/too-many-requests':'Terlalu banyak percobaan, coba lagi nanti'}[e.code]??('Gagal: '+(e.code||e.message)));
-let reg=false;
-$('#af').onsubmit=async e=>{e.preventDefault();const f=await needFb();if(!f)return;const b=$('#asub'),t0=b.textContent;b.disabled=true;b.textContent='Memproses...';
-  try{const em=$('#ae').value.trim(),pw=$('#ap').value;reg?await f.Au.createUserWithEmailAndPassword(f.auth,em,pw):await f.Au.signInWithEmailAndPassword(f.auth,em,pw)}catch(er){sfx('err');const m=authErr(er);m&&toast(m)}
-  b.disabled=false;b.textContent=t0};
-async function boot(){const mode=localStorage.getItem('kh_mode');
-  if(!fbOK()){if(mode!=='guest')showAuth();return}
-  try{const f=await fbInit();f.Au.onAuthStateChanged(f.auth,async u=>{user=u;
-      if(u){const was=$('#auth').classList.contains('show');localStorage.setItem('kh_mode','user');hideAuth();if(!S.name&&u.displayName)S.name=u.displayName.split(' ')[0];await pull();if(was)toast('Masuk sebagai '+(u.displayName||u.email))}
-      else if(localStorage.getItem('kh_mode')!=='guest')showAuth();
-      if(view==='set')render()})}
-  catch(e){if(mode!=='guest')showAuth();toast('Firebase gagal dimuat')}}
-document.addEventListener('click',async e=>{const el=e.target.closest('[data-x]');if(!el)return;sfx('tap');
-  switch(el.dataset.x){
-   case 'google':{const f=await needFb();if(!f)break;const p=new f.Au.GoogleAuthProvider();
-     try{await f.Au.signInWithPopup(f.auth,p)}catch(er){if(er.code==='auth/popup-blocked'||er.code==='auth/operation-not-supported-in-this-environment')f.Au.signInWithRedirect(f.auth,p);else{sfx('err');const m=authErr(er);m&&toast(m)}}break}
-   case 'amode':reg=!reg;$('#asub').textContent=reg?'Daftar':'Masuk';el.textContent=reg?'Sudah punya akun? Masuk':'Belum punya akun? Daftar';$('#ap').autocomplete=reg?'new-password':'current-password';break;
-   case 'reset':{const f=await needFb();const em=$('#ae').value.trim();if(!f)break;if(!em){toast('Isi email dulu');break}try{await f.Au.sendPasswordResetEmail(f.auth,em);toast('Tautan reset dikirim ke email')}catch(er){toast(authErr(er))}break}
-   case 'guest':localStorage.setItem('kh_mode','guest');hideAuth();toast('Mode Tamu: data tersimpan di perangkat ini');if(view==='set')render();break;
-   case 'login':localStorage.removeItem('kh_mode');showAuth();break;
-   case 'out':if(confirm('Keluar dari akun? Data tetap tersimpan di cloud.')){await push();await fb.Au.signOut(fb.auth);localStorage.removeItem('kh');localStorage.removeItem('kh_mode');location.reload()}break;
-   case 'sync':await push();toast('Tersinkron ke cloud');break;
-   case 'resume':{const l=S.last;if(resumed&&ready&&cur){P.playVideo();sfx('play')}else if(l&&l.q){startQ(l.q,l.i||0)}el.remove();break}
-   case 'clrh':S.hist=[];S.recent=[];save();toast('Riwayat dihapus');if(view==='hist')render();break;
-  }});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLast(true);push()}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-x]');if(!el)return;sfx('tap');
+  if(el.dataset.x==='resume'){const l=S.last;if(resumed&&ready&&cur){P.playVideo();sfx('play')}else if(l&&l.q){startQ(l.q,l.i||0)}el.remove()}
+  if(el.dataset.x==='clrh'){S.hist=[];S.recent=[];save();toast('Riwayat dihapus');if(view==='hist')render()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveLast(true)});
 
 /* Hits Indonesia 2026: daftar lagu dicari satu per satu, hasilnya disimpan 12 jam agar hemat kuota */
 const HIT_SONGS=[['Kok Masih Rindu','Mingse Akbar Chalay'],['Astaga Bercanda','Akbar Chalay Mingse'],['Dunia Yang Nanti','Raim Laode'],['Sesi Potret','eñau Ari Lesmana'],['Teh Hijau','Tulus'],['Amnesia','Al-Ghazali'],['Penyangkalan Sadrah','For Revenge'],['Rindu Ambone','Toton Caribo']];
@@ -763,14 +698,44 @@ const _pm=playMood;playMood=function(q){return q==='__hits'?playHits():_pm(q)};
 
 /* Geser layar antar tab (HP) */
 let tx=0,ty=0,tOK=false;
-addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tOK=!e.target.closest('.hrow,.chips,input,.np,.modal,.auth,.seg,textarea')},{passive:true});
+addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tOK=!e.target.closest('.hrow,.chips,input,.np,.modal,.seg,textarea')},{passive:true});
 addEventListener('touchend',e=>{if(!tOK)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
-  if(Math.abs(dx)<80||Math.abs(dy)>50||$('#np').classList.contains('open')||$('#auth').classList.contains('show')||$('#modal').classList.contains('open'))return;
+  if(Math.abs(dx)<80||Math.abs(dy)>50||$('#np').classList.contains('open')||$('#modal').classList.contains('open'))return;
   const i=ORDER.indexOf(view==='detail'?'lib':view)+(dx<0?1:-1);if(i<0||i>=ORDER.length)return;view=ORDER[i];sfx('nav');render()},{passive:true});
 
-resume();boot();
+const _pf=profile;
+profile=function(){_pf();V.querySelector('.stats').insertAdjacentHTML('afterend',`<h2>Ikuti kami</h2><div class="acts"><a class="btn glass" style="color:#fff;text-decoration:none" href="https://whatsapp.com/channel/0029VbDb1mUA2pLJylKa800v" target="_blank" rel="noopener">Saluran WhatsApp</a><a class="btn glass" style="color:#fff;text-decoration:none" href="https://www.tiktok.com/@manz.official7" target="_blank" rel="noopener">TikTok</a></div>`)};
+
+resume();render();tick();
 </script>
-<div id="wa" role="dialog" aria-modal="true" aria-label="Saluran WhatsApp"><div><h3>Ikuti saluran WhatsApp kami</h3><p class="mut">Dapatkan info terbaru dari Xsya.</p><a href="https://whatsapp.com/channel/0029VbDb1mUA2pLJylKa800v" target="_blank" rel="noopener">Buka saluran</a><button class="mut">Nanti saja</button></div></div>
-<script>(()=>{const w=document.getElementById('wa');setTimeout(()=>w.style.display='grid',2500);w.addEventListener('click',e=>{if(e.target===w||e.target.closest('a,button'))w.style.display='none'})})()</script>
+<script>
+(()=>{
+let win=null,timer;
+const CSS='body{margin:0;padding:12px;background:#12121f;color:#fff;font:14px system-ui,sans-serif;text-align:center}img{width:72px;height:72px;border-radius:16px;object-fit:cover}b,span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}span{color:#aaa;font-size:12px}div{display:flex;justify-content:center;gap:10px;margin-top:10px}button{min-width:52px;height:40px;border:0;border-radius:99px;background:#fff;color:#111;font-size:16px;cursor:pointer}';
+function update(){if(!win||!cur)return;const d=win.document;
+  const im=d.getElementById('i'),u=th(cur.id);if(im.src!==u)im.src=u;
+  d.getElementById('t').textContent=cur.t;d.getElementById('a').textContent=cur.a;
+  d.getElementById('p').textContent=playing?'❚❚':'▶'}
+async function open(){
+  if(!cur){toast('Putar lagu dulu');return}
+  if(!('documentPictureInPicture' in window)){toast('Browser ini belum mendukung overlay. Coba Chrome atau Edge di komputer.');return}
+  if(win)return;
+  try{win=await documentPictureInPicture.requestWindow({width:300,height:220})}catch(e){toast('Ketuk tombol overlay untuk membukanya');return}
+  const d=win.document;
+  d.head.innerHTML='<style>'+CSS+'</style>';
+  d.body.innerHTML='<img id="i" alt=""><b id="t"></b><span id="a"></span><div><button id="v" aria-label="Sebelumnya">⏮</button><button id="p" aria-label="Putar atau jeda"></button><button id="n" aria-label="Berikutnya">⏭</button></div>';
+  d.getElementById('v').onclick=()=>prev();
+  d.getElementById('n').onclick=()=>next();
+  d.getElementById('p').onclick=()=>{if(ready)playing?P.pauseVideo():P.playVideo()};
+  update();timer=setInterval(update,500);
+  win.addEventListener('pagehide',()=>{clearInterval(timer);win=null});
+}
+const b=document.createElement('button');b.className='ib';b.setAttribute('aria-label','Overlay mengambang');b.title='Overlay mengambang';
+b.innerHTML='<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="12" width="6" height="5"/></svg>';
+b.onclick=e=>{e.stopPropagation();open()};
+document.getElementById('mini').appendChild(b);
+try{navigator.mediaSession.setActionHandler('enterpictureinpicture',open)}catch(e){}
+})();
+</script>
 </body>
 </html>
