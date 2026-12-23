@@ -1099,7 +1099,7 @@ addEventListener('online',net);addEventListener('offline',net);net();
 <script>
 (()=>{
 /* TEMPEL LINK SALURAN DI ANTARA TANDA KUTIP */
-const SALURAN='';
+const SALURAN='https://whatsapp.com/channel/0029VbDb1mUA2pLJylKa800v';
 const sl=document.getElementById('sl');
 if(SALURAN)sl.href=SALURAN;else sl.onclick=()=>alert('Link saluran belum diisi.');
 let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
@@ -1127,10 +1127,15 @@ document.getElementById('ins').onclick=()=>{if(ask){ask.prompt();ask=null}else a
 (()=>{
 const f=document.getElementById('xf'),box=f.parentElement,b=document.createElement('button');
 b.id='xfs';b.className='btn gray';b.hidden=true;box.append(b);
-const set=v=>{box.classList.toggle('big',v);b.textContent=v?'✕ Kecilkan':'⛶ Layar penuh'};set(false);
+const set=v=>{box.classList.toggle('big',v);b.setAttribute('aria-label',v?'Kecilkan video':'Layar penuh');b.innerHTML='<svg viewBox="0 0 24 24">'+(v?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')+'</svg>'};set(false);
 b.onclick=()=>set(!box.classList.contains('big'));
 new MutationObserver(()=>{b.hidden=f.hidden;if(f.hidden)set(false)}).observe(f,{attributes:true,attributeFilter:['hidden']});
 })();
 </script>
+<style>
+#xfs{width:46px;height:46px;padding:0;border-radius:50%;justify-content:center;background:#ffffff1f;border:1px solid #ffffff33}
+#xfs svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#xm .f.big #xfs{top:14px;right:14px;background:#000000a6}
+</style>
 </body>
 </html>
