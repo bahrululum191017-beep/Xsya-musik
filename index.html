@@ -589,7 +589,7 @@ document.addEventListener('click',async e=>{
    case 'mood':playMood(el.dataset.q||T().qs[0]);break;
    case 'npprof':$('#np').classList.remove('open');view='profile';render();break;
    case 'npq':$('#npQ').scrollIntoView({behavior:'smooth'});sfx('tap');break;
-   case 'lyr':if(cur)window.open('https://www.google.com/search?q='+encodeURIComponent('lirik '+cur.t+' '+cur.a),'_blank','noopener');break;
+   case 'lyr':if(cur){sfx('tap');showLyrics()}break;
    case 'share':if(cur){const u='https://youtu.be/'+cur.id;if(navigator.share)navigator.share({title:cur.t,url:u}).catch(()=>{});else{if(navigator.clipboard)navigator.clipboard.writeText(u);toast('Link lagu disalin')}}break;
    case 'editprof':sfx('tap');editProf();break;
    case 'saveprof':S.name=$('#pnm').value.trim();S.bio=$('#pbio').value.trim();save();closeModal();sfx('add');toast('Profil disimpan');render();break;
@@ -722,6 +722,28 @@ profile=function(){_pf();V.querySelector('.stats').insertAdjacentHTML('afterend'
 
 const _hl=home;
 home=function(){_hl();V.insertAdjacentHTML('afterbegin',`<div class="hbrand"><img src="${DEF_AV}" alt=""><b>Xsya</b></div>`)};
+
+/* Lirik (sumber: LRCLIB) */
+let lyT,lyId=0;
+const cleanT=t=>t.replace(/\(.*?\)|\[.*?\]|【.*?】/g,' ').replace(/\|.*$/,'').replace(/official|music video|lyrics?( video)?|lirik( lagu)?|audio|\bMV\b/gi,' ').replace(/\s+/g,' ').trim();
+function showLyrics(){const t=cur,c=cleanT(t.t);
+  openModal(`<h3>Lirik</h3><form id="lf"><input class="fld" id="lq" aria-label="Cari lirik" value="${esc(c.includes('-')?c:c+' '+t.a)}"></form><p class="mut">Kalau tidak cocok, ubah jadi judul dan penyanyi lalu tekan Enter. Sumber: LRCLIB.</p><div id="lb" style="max-height:45vh;overflow:auto;text-align:center;line-height:1.9"></div>`);
+  $('#lf').onsubmit=e=>{e.preventDefault();findLyrics($('#lq').value)};findLyrics($('#lq').value)}
+async function findLyrics(q){const box=$('#lb'),id=++lyId;clearInterval(lyT);box.textContent='Mencari lirik...';
+  try{const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q.replace(/-/g,' ')));if(!r.ok)throw 0;
+    const L=(await r.json()).filter(x=>x.plainLyrics||x.syncedLyrics);if(id!==lyId)return;
+    if(!L.length){box.textContent='Lirik belum ditemukan.';return}
+    let d=0;try{d=P.getDuration()||0}catch(e){}
+    const x=(d&&L.find(x=>Math.abs(x.duration-d)<4))||L[0],timed=d&&Math.abs(x.duration-d)<4&&x.syncedLyrics;
+    const head=`<b>${esc(x.trackName)}</b><div class="mut">${esc(x.artistName)}</div>`;
+    if(!timed){box.innerHTML=head+`<p style="white-space:pre-wrap">${esc(x.plainLyrics||x.syncedLyrics.replace(/\[.*?\]/g,''))}</p>`;return}
+    const rows=x.syncedLyrics.split('\n').map(l=>l.match(/^\[(\d+):([\d.]+)\](.*)/)).filter(Boolean).map(m=>[+m[1]*60+ +m[2],m[3].trim()||'♪']);
+    box.innerHTML=head+rows.map(r=>`<div class="mut">${esc(r[1])}</div>`).join('');
+    const els=[...box.querySelectorAll('div.mut')].slice(1);let last=-1;const song=cur.id;
+    lyT=setInterval(()=>{if(!$('#modal').classList.contains('open')||!cur||cur.id!==song){clearInterval(lyT);return}
+      if(!ready)return;const now=P.getCurrentTime();let i=-1;while(i+1<rows.length&&rows[i+1][0]<=now)i++;
+      if(i===last)return;if(els[last])els[last].style.cssText='';last=i;if(els[i]){els[i].style.cssText='color:#fff;font-size:18px;font-weight:700';els[i].scrollIntoView({block:'center',behavior:'smooth'})}},300)}
+  catch(e){if(id===lyId)box.textContent='Gagal memuat lirik. Cek koneksi lalu coba lagi.'}}
 
 resume();render();tick();
 </script>
