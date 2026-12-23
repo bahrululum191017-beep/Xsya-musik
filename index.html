@@ -885,6 +885,12 @@ if(view==='home')render();
 #off audio{border-radius:999px}
 #off .r button{border-radius:22px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14)}
 #off .r button:not(.t){border-radius:999px;font-weight:600}
+#off .r{align-items:center;gap:14px;padding:12px;border-radius:32px;margin:10px 0}
+#off .r img,#off .r i{flex:none;width:60px;height:60px;border-radius:18px;object-fit:cover;background:linear-gradient(135deg,#ff4d7d,#7b3df5)}
+#off .r button.t{background:none;border:0;padding:0;position:relative}
+#off .r .t b,#off .r .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#off .r .t small{color:var(--mut)}
+#off .r button.go{position:relative;flex:none;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--acc);color:#04121c;font-size:22px;text-align:center}
 </style>
 <div id="off" role="dialog" aria-label="Lagu offline"><button class="btn gray" id="ox">Tutup</button><h2>Cari di Jamendo</h2><form id="jf"><input type="search" id="jq" placeholder="Judul atau artis" aria-label="Cari lagu Jamendo"><button class="btn acc" style="margin-top:10px">Cari</button></form><p id="js" role="status"></p><div id="jl"></div><h2>Offline</h2><p>Simpan file lagu dari HP, bisa diputar tanpa internet.</p><button class="btn acc" id="oa">Tambah file lagu</button><input type="file" id="of" accept="audio/*" multiple hidden><audio id="oau" controls></audio><div id="ol"></div></div>
 <script>
@@ -895,10 +901,11 @@ const ready=new Promise((ok,no)=>{const r=indexedDB.open('xsya-offline',1);r.onu
 const fail=()=>alert('Penyimpanan gagal. Cek ruang HP atau jangan pakai mode privat.');
 async function load(){await ready;const t=db.transaction('s').objectStore('s'),v=t.getAll(),k=t.getAllKeys();
  k.onsuccess=()=>{list=v.result.map((f,i)=>({f:f.f,n:f.n,k:k.result[i]}));draw()}}
-function draw(){q('ol').replaceChildren(...list.map((s,i)=>{const d=document.createElement('div');d.className='r';
- const a=document.createElement('button');a.className='t';a.textContent=s.n;a.onclick=()=>play(i,list);
- const x=document.createElement('button');x.textContent='Hapus';x.onclick=()=>{const tx=db.transaction('s','readwrite');tx.objectStore('s').delete(s.k);tx.oncomplete=()=>{au.pause();cur=-1;load()}};
- d.append(a,x);return d}))}
+function row(title,sub,img,onPlay,label,icon,onSide){const d=document.createElement('div');d.className='r glass';
+ const c=document.createElement(img?'img':'i');if(img){c.src=img;c.alt=''}
+ const a=document.createElement('button');a.className='t';const b=document.createElement('b'),m=document.createElement('small');b.textContent=title;m.textContent=sub;a.append(b,m);a.onclick=onPlay;d.append(c,a);
+ if(onSide){const x=document.createElement('button');x.className='go';x.textContent=icon;x.setAttribute('aria-label',label);x.onclick=()=>onSide(x);d.append(x)}return d}
+function draw(){q('ol').replaceChildren(...list.map((s,i)=>row(s.n,'Tersimpan di HP',null,()=>play(i,list),'Hapus','✕',()=>{const tx=db.transaction('s','readwrite');tx.objectStore('s').delete(s.k);tx.oncomplete=()=>{au.pause();cur=-1;load()}})))}
 function play(i,from){if(from)queue=from;if(!queue.length)return;cur=(i+queue.length)%queue.length;if(url)URL.revokeObjectURL(url);const s=queue[cur];url=s.f?URL.createObjectURL(s.f):null;au.src=url||s.u;au.play().catch(()=>{})}
 au.onplay=()=>{since=Date.now();try{yt().pause()}catch(e){}try{navigator.mediaSession.metadata=new MediaMetadata({title:queue[cur].n,artist:'Xsya Musik'})}catch(e){}};
 au.onended=()=>play(cur+1);
@@ -906,15 +913,14 @@ setInterval(()=>{try{if(!au.paused&&Date.now()-since>2000&&yt().state().playing)
 const local=()=>cur>=0&&(!au.paused||!yt().state().playing);
 for(const [a,l,y] of [['play',()=>au.play(),()=>yt().play()],['pause',()=>au.pause(),()=>yt().pause()],['nexttrack',()=>play(cur+1),()=>yt().next()],['previoustrack',()=>play(cur-1),()=>yt().prev()]])
  try{navigator.mediaSession.setActionHandler(a,()=>local()?l():y())}catch(e){}
-async function save(t,b){if(!t.audiodownload_allowed){return}b.disabled=true;b.textContent='Mengunduh...';
- try{const r=await fetch(t.audiodownload);if(!r.ok)throw 0;const f=await r.blob();await ready;const tx=db.transaction('s','readwrite');tx.objectStore('s').add({f,n:t.name+' - '+t.artist_name});tx.oncomplete=()=>{b.textContent='Tersimpan';load()};tx.onabort=()=>{b.textContent='Gagal'}}
- catch(e){b.textContent='Gagal';b.disabled=false;window.open(t.audiodownload,'_blank')}}
+async function save(t,b){if(!t.audiodownload_allowed){return}b.disabled=true;b.textContent='…';
+ try{const r=await fetch(t.audiodownload);if(!r.ok)throw 0;const f=await r.blob();await ready;const tx=db.transaction('s','readwrite');tx.objectStore('s').add({f,n:t.name+' - '+t.artist_name});tx.oncomplete=()=>{b.textContent='✓';load()};tx.onabort=()=>{b.textContent='!';b.disabled=false}}
+ catch(e){b.textContent='!';b.disabled=false;window.open(t.audiodownload,'_blank')}}
 q('jf').onsubmit=async e=>{e.preventDefault();const w=q('jq').value.trim();if(!w)return;q('js').textContent='Mencari...';q('jl').replaceChildren();
  try{const j=await(await fetch('https://api.jamendo.com/v3.0/tracks/?client_id=705ea9f8&format=json&limit=20&audioformat=mp32&search='+encodeURIComponent(w))).json();
  if(j.headers.status!=='success')throw new Error(j.headers.error_message);
  const res=j.results.map(t=>({n:t.name+' - '+t.artist_name,u:t.audio}));q('js').textContent=res.length?'':'Tidak ada hasil.';
- q('jl').replaceChildren(...j.results.map((t,i)=>{const d=document.createElement('div');d.className='r';const a=document.createElement('button');a.className='t';a.textContent=res[i].n;a.onclick=()=>play(i,res);d.append(a);
- if(t.audiodownload_allowed){const x=document.createElement('button');x.textContent='Download';x.onclick=()=>save(t,x);d.append(x)}return d}))}
+ q('jl').replaceChildren(...j.results.map((t,i)=>row(t.name,t.artist_name,t.image,()=>play(i,res),'Download','↓',t.audiodownload_allowed?x=>save(t,x):null)))}
  catch(x){q('js').textContent='Gagal mencari. Cek internet atau Client ID.'}};
 q('oa').onclick=()=>q('of').click();
 q('of').onchange=async e=>{try{await ready;const tx=db.transaction('s','readwrite');for(const f of e.target.files)tx.objectStore('s').add({f,n:f.name.replace(/\.[^.]+$/,'')});tx.oncomplete=load;tx.onerror=tx.onabort=fail}catch(x){fail()}e.target.value=''};
