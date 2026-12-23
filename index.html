@@ -870,5 +870,14 @@ const old=home;home=function(){old();const b=document.createElement('button');b.
 if(view==='home')render();
 })();
 </script>
+<script>
+/* kontrol media di panel notifikasi: audio hening menahan media session di halaman ini */
+(()=>{const n=8000*10,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;
+const sync=()=>{if(playing){if(a.paused)a.play().catch(()=>{})}else if(!a.paused)a.pause()};
+const old=pp;pp=function(){old();sync()};
+document.addEventListener('click',()=>setTimeout(sync,300),true)})();
+</script>
 </body>
 </html>
