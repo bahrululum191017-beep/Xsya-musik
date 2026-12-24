@@ -1429,5 +1429,70 @@ document.addEventListener('click',e=>{
  <strong>XSYA</strong><small>PUTAR MUSIK • MUSIC EXPERIENCE</small>
 </div>
 
+
+<style>
+#md .pick.toon,#go.toon{background:#c4a1ff}
+#xm.toon-mode h1{color:#c4a1ff}
+#xm.toon-mode #xf,#xm.toon-mode #xl,#xm.toon-mode #xc{display:none!important}
+#xt-app{display:none}#xm.toon-mode #xt-app{display:block}
+#xt-app button,#xt-app select{background:#242332;color:white;border:0;border-radius:12px;padding:12px;font:inherit}
+#xt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#xt-grid img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#222}
+#xt-grid button{text-align:left;padding:5px;overflow:hidden}
+#xt-pages img{width:100%;display:block;margin:auto}
+#xt-pages{margin:16px auto;max-width:800px}
+#xt-list button{display:block;width:100%;text-align:left;margin:8px 0}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),xm=$('xm'),m2=$('m2'),md=$('md'),go=$('go');
+const card=m2.cloneNode(true);card.id='m3';card.className='pick toon';
+card.querySelector('b').textContent='Xtoon';card.querySelector('small').textContent='Baca manga & manhwa';
+card.querySelector('svg').outerHTML='<svg viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" rx="12" fill="#17142b"/><path d="M25 30h22q8 0 8 8v34q-4-8-12-8H25zm50 0H63q-8 0-8 8v34q4-8 12-8h8z" fill="#c4a1ff"/></svg>';
+m2.after(card);
+const old=m2.onclick;m2.onclick=function(e){xm.classList.remove('toon-mode');xm.querySelector('h1').textContent='Xmov';return old.call(this,e)};
+const app=document.createElement('div');app.id='xt-app';xm.querySelector('.f').after(app);
+app.innerHTML='<div id="xt-nav"><button data-view="home">Beranda</button> <button data-view="fav">Favorit</button> <button data-view="history">Riwayat</button></div><div id="xt-status"></div><div id="xt-detail"></div><div id="xt-grid"></div><div id="xt-list"></div><div id="xt-pages"></div>';
+let current=null,chapters=[],chapterIndex=0,language='en';
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=async path=>{let r=await fetch('https://api.comick.dev'+path);if(!r.ok)throw Error('API tidak tersedia ('+r.status+')');return r.json()};
+const storage=k=>{try{return JSON.parse(localStorage.getItem('xt-'+k))||[]}catch{return []}};
+const save=(k,v)=>localStorage.setItem('xt-'+k,JSON.stringify(v));
+const cover=c=>{let x=c.md_covers?.[0]||c.covers?.[0]||c.cover;return typeof x==='string'?x:x?.b2key?'https://meo.comick.pictures/'+x.b2key:''};
+function clear(){['xt-grid','xt-detail','xt-list','xt-pages'].forEach(i=>$(i).innerHTML='')}
+function status(t){$('xt-status').textContent=t}
+function cards(items){clear();$('xt-grid').innerHTML=items.map(c=>`<button data-slug="${esc(c.slug)}">${cover(c)?`<img loading="lazy" src="${esc(cover(c))}">`:''}<b>${esc(c.title)}</b></button>`).join('')||'Tidak ada komik.'}
+async function search(q){clear();status('Memuat komik…');try{let d=await get('/v1.0/search/?q='+encodeURIComponent(q)+'&page=1&limit=30');cards(Array.isArray(d)?d:d.data||d.comics||[]);status('')}catch(e){status(e.message)}}
+async function detail(slug){clear();status('Memuat detail…');try{let d=await get('/v1.0/comic/'+encodeURIComponent(slug)+'/');current=d.comic||d;status('');$('xt-detail').innerHTML=`${cover(current)?`<img style="width:120px;border-radius:12px" src="${esc(cover(current))}">`:''}<h2>${esc(current.title)}</h2><p>${esc(current.desc||current.description||'Sinopsis tidak tersedia.')}</p><button id="xt-like">Simpan favorit</button> <select id="xt-lang"><option value="en">English</option><option value="id">Indonesia</option></select>`;$('xt-lang').value=language;$('xt-lang').onchange=e=>{language=e.target.value;loadCh()};$('xt-like').onclick=()=>{let a=storage('fav').filter(c=>c.slug!==current.slug);a.unshift(current);save('fav',a);$('xt-like').textContent='Tersimpan'};await loadCh()}catch(e){status(e.message)}}
+async function loadCh(){if(!current?.hid)return;status('Memuat chapter…');try{let d=await get('/v1.0/comic/'+encodeURIComponent(current.hid)+'/chapters?lang='+language+'&page=1&limit=100');chapters=d.chapters||d.data||[];$('xt-list').innerHTML=chapters.map((c,i)=>`<button data-ch="${i}">Chapter ${esc(c.chap||c.chapter||'?')} ${esc(c.title||'')}</button>`).join('');status(chapters.length?'':'Chapter tidak tersedia untuk bahasa ini.')}catch(e){status(e.message)}}
+async function read(i){let c=chapters[i];if(!c)return;chapterIndex=i;clear();status('Memuat halaman…');try{let d=await get('/chapter/'+encodeURIComponent(c.hid)+'/get_images');let a=Array.isArray(d)?d:d.images||d.data||[];$('xt-detail').innerHTML=`<button data-prev>Chapter sebelumnya</button> <button data-next>Chapter berikutnya</button>`;$('xt-pages').innerHTML=a.map(x=>{let u=typeof x==='string'?x:x.url||x.b2key||x.path||'';if(!/^https?:/.test(u))u='https://meo.comick.pictures/'+u;return `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}">`}).join('');let h=storage('history').filter(x=>x.slug!==current.slug);h.unshift(current);save('history',h.slice(0,50));status(a.length?'':'Gambar chapter tidak tersedia.');window.scrollTo(0,0)}catch(e){status(e.message)}}
+app.onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.slug)detail(b.dataset.slug);else if(b.dataset.ch!==undefined)read(+b.dataset.ch);else if(b.dataset.view){if(b.dataset.view==='home')search('manga');else{status('');cards(storage(b.dataset.view==='fav'?'fav':'history'))}}else if(b.hasAttribute('data-prev'))read(chapterIndex+1);else if(b.hasAttribute('data-next'))read(chapterIndex-1)};
+$('xs').addEventListener('submit',e=>{if(!xm.classList.contains('toon-mode'))return;e.preventDefault();e.stopImmediatePropagation();search($('xq').value.trim())},true);
+card.onclick=()=>{old.call(m2);xm.classList.add('toon-mode');xm.querySelector('h1').textContent='Xtoon';$('xq').value='';$('xq').placeholder='Cari manga, manhwa, manhua…';search('manga');go.hidden=true;void go.offsetWidth;go.className='toon';go.innerHTML=card.querySelector('svg').outerHTML+'<b>Xtoon</b>';go.hidden=false;setTimeout(()=>go.hidden=true,1400)};
+})();
+</script>
+
+<style>
+#xm.toon-mode #xr,#xm.toon-mode #xn,#xm.toon-mode #xt-nav{display:none!important}
+#xm.toon-mode #xt-cats{display:flex;gap:7px;overflow-x:auto;margin:0 0 18px;scrollbar-width:none}
+#xm.toon-mode #xt-cats button{flex:none;border:1px solid #ffffff25;border-radius:999px;padding:10px 15px;background:#ffffff10;color:#ddd}
+#xm.toon-mode #xt-cats button.active{background:#c4a1ff;color:#171322}
+#xm.toon-mode #xt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#xm.toon-mode #xt-grid button{padding:0 0 12px;background:#ffffff10;border:1px solid #ffffff24;border-radius:18px;overflow:hidden}
+#xm.toon-mode #xt-grid img{border-radius:0;aspect-ratio:2/3}
+#xm.toon-mode #xt-grid b{display:block;padding:10px 9px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xm.toon-mode #xt-status{margin:10px 0;color:#ccc}
+</style>
+<script>
+(()=>{
+const xm=document.getElementById('xm'),app=document.getElementById('xt-app');
+if(!app)return;
+const cats=document.createElement('div');cats.id='xt-cats';
+const names=['Semua','Anime','Romantis','Balas dendam','Petualangan','Aksi','Fantasi','Komedi','Horor','Sekolah','Drama'];
+names.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;if(!i)b.className='active';b.onclick=()=>{cats.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));const q=document.getElementById('xq');q.value=i?name:'manga';document.getElementById('xs').requestSubmit()};cats.append(b)});
+app.prepend(cats);
+const card=document.getElementById('m3');card.querySelector('small').textContent='Baca manga & manhwa';
+})();
+</script>
 </body>
 </html>
