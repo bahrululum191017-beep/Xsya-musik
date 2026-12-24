@@ -1019,7 +1019,6 @@ new MutationObserver(style).observe(document.body,{childList:true,subtree:true})
 <h1>Mau ngapain hari ini?</h1>
 <button class="pick a" id="m1"><svg class="xdisc" viewBox="0 0 100 100" aria-hidden="true"><g class="rec"><circle cx="50" cy="50" r="46" fill="#0b0d14"/><circle cx="50" cy="50" r="36" fill="none" stroke="#ffffff30"/><circle cx="50" cy="50" r="28" fill="none" stroke="#ffffff20"/><circle cx="50" cy="50" r="17" fill="#fff"/><path d="m44 44 12 12m0-12-12 12" stroke="#0b0d14" stroke-width="4" stroke-linecap="round"/></g><path class="arm" d="M91 9 78 42l-9 6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Xsya</b><small>Dengerin lagu</small></span></button>
 <button class="pick v" id="m2"><svg class="clap" viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="40" width="76" height="50" rx="9" fill="#0b0d14"/><path d="m39 53 22 24m0-24L39 77" stroke="#fff" stroke-width="7" stroke-linecap="round"/><g class="arm2"><rect x="12" y="22" width="76" height="16" rx="4" fill="#0b0d14"/><path d="m24 22-9 16h12l9-16zm26 0-9 16h12l9-16zm26 0-9 16h12l9-16z" fill="#fff"/></g></svg><span><b>Xmov</b><small>Nonton dan karaoke</small></span></button>
-<button class="pick k" id="m3"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="24" y="8" width="52" height="84" rx="13" fill="#0b0d14"/><path d="m43 38 20 12-20 12z" fill="#fff"/><path d="M42 82h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span><b>Xtok</b><small>Video pendek</small></span></button>
 <div class="ft2"><div><i style="color:#63ccff"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i>Karaoke</div><div><i style="color:#ff7a5c"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10"/></svg></i>Live</div><div><i style="color:#c4a1ff"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></i>Shorts</div><div><i style="color:#ffd166"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></i>Cari</div></div>
 <button class="ins" id="ins"><i>⬇</i><span><b>Pasang aplikasi Xsya Hub</b><small>Buka cepat dari layar utama</small></span></button>
 <footer class="kr"><p>Diciptakan oleh Muhammad Shamir</p><a id="sl" target="_blank" rel="noopener">Join saluran developer</a><p><small>Lagu dan video diputar lewat YouTube dan Jamendo. Hak cipta milik pemiliknya.</small></p></footer></div>
@@ -1049,23 +1048,6 @@ new MutationObserver(style).observe(document.body,{childList:true,subtree:true})
 #xr .g button{padding:26px 18px;border-radius:26px;text-align:left;color:#fff;font:700 17px inherit;font-family:inherit;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-left-width:5px}
 #xm.sr #xc{display:none}
 </style>
-<style>
-.pick.k,#go.k{background:#c4a1ff}
-#xk{position:fixed;inset:0;z-index:9000;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}#xk[hidden]{display:none}
-#xk .xkbar{display:flex;gap:6px;align-items:center;padding:10px;overflow-x:auto;flex:none}
-#xk .xkbar button{flex:none;padding:9px 14px;border:0;border-radius:99px;background:#ffffff1c;color:#fff;font:600 14px inherit;font-family:inherit}
-#xk .xkbar button.on{background:#c4a1ff;color:#0b0d14}
-#xk .xklist{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
-#xk section{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
-#xk .xkbox{flex:1;min-height:0;background:#000 center/contain no-repeat}
-#xk video{width:100%;height:100%;object-fit:contain}#xk .xkinfo a{display:block;color:#aaa;font-size:13px}
-#xk .xkinfo{display:flex;gap:12px;align-items:center;padding:12px 14px}
-#xk .xkinfo div{flex:1;min-width:0}#xk .xkinfo b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}#xk .xkinfo small{color:#aaa}
-#xk .xkinfo button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#ffffff1c;color:#fff;font-size:20px}
-#xk .xkmsg{padding:40px 20px;text-align:center}
-#xk .xklist,#xk .xkbar{scrollbar-width:none}#xk .xklist::-webkit-scrollbar,#xk .xkbar::-webkit-scrollbar{display:none}
-</style>
-<div id="xk" hidden><div class="xklist" id="xklist"></div><div class="xkbar" id="xkbar"><button id="kb" aria-label="Beranda">⌂</button></div></div>
 <div id="xm" hidden><div class="top"><h1>Xmov</h1><button class="btn gray" id="xb" aria-label="Ganti mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v11h5v-6h4v6h5V10"/></svg></button></div>
 <form id="xs"><input id="xq" type="search" placeholder="Cari video, channel, atau live..." aria-label="Cari video"></form>
 <div id="xc"></div>
@@ -1111,38 +1093,6 @@ const stop=()=>{f.removeAttribute('src');f.hidden=true;now=null;like()};
 q('m1').onclick=()=>q('md').hidden=true;
 q('m2').onclick=()=>{try{window.KhatifyControl.pause()}catch(e){}q('oau').pause();q('md').hidden=true;q('xm').hidden=false;if(!q('xr').children.length)cat('Semua')};
 q('mb').onclick=()=>q('md').hidden=false;
-// Xtok: video TikTok otomatis lewat API TikWM (tidak resmi, tanpa key)
-const KT={Untukmu:'',Lucu:'lucu indonesia',Musik:'musik indonesia',Masak:'resep masakan'};
-let kio=null,kseq=0;
-const kclear=()=>{kseq++;if(kio)kio.disconnect();q('xklist').querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});q('xklist').replaceChildren()};
-const kmsg=t=>q('xklist').replaceChildren(el('p',t,'xkmsg'));
-const kurl=u=>u&&new URL(u,'https://www.tikwm.com').href;
-function kslide(x){const s=el('section'),box=el('div','','xkbox'),v=el('video'),bar=el('div','','xkinfo'),info=el('div'),au=el('a','@'+((x.author||{}).unique_id||'tiktok')),nx=el('button','↓');
- v.dataset.src=kurl(x.wmplay||x.play);v.poster=kurl(x.cover)||'';v.loop=true;v.playsInline=true;v.preload='none';
- v.onclick=()=>{if(v.muted){v.muted=false;v.play()}else v.paused?v.play():v.pause()};
- au.href='https://www.tiktok.com/@'+encodeURIComponent((x.author||{}).unique_id||'')+'/video/'+encodeURIComponent(x.video_id);au.target='_blank';au.rel='noopener';
- nx.setAttribute('aria-label','Video berikutnya');nx.onclick=()=>s.nextElementSibling&&s.nextElementSibling.scrollIntoView({behavior:'smooth'});
- info.append(el('b',x.title||''),au);bar.append(info,nx);box.append(v);s.append(box,bar);return s}
-function kwatch(es){es.forEach(e=>{const v=e.target.querySelector('video');
- if(e.intersectionRatio>=.6){if(!v.src)v.src=v.dataset.src;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else v.pause()})}
-// coba server sendiri dulu, lalu langsung ke TikWM
-async function kget(k){const server=(location.hostname.endsWith('.vercel.app')?'':'https://xsya-musik.vercel.app')+'/api/xtok?q='+encodeURIComponent(k);
- const direct='https://www.tikwm.com/api/'+(k?'feed/search?count=20&keywords='+encodeURIComponent(k):'feed/list?region=ID&count=20');
- let err='tidak ada koneksi';
- for(const u of [server,direct]){try{const r=await fetch(u),j=await r.json().catch(()=>null);
-   if(r.ok&&j&&j.code===0)return j;err=(j&&(j.error||j.msg))||'kode '+r.status}catch(e){}}
- throw new Error(err)}
-async function kload(n){kclear();const my=kseq;[...q('xkbar').children].forEach(b=>b.classList.toggle('on',b.textContent===n));kmsg('Memuat...');
- try{const j=await kget(KT[n]);if(my!==kseq)return;
-  const d=j.data,list=(Array.isArray(d)?d:(d&&d.videos)||[]).filter(x=>x.wmplay||x.play);
-  if(!list.length)return kmsg('Belum ada video. Tunggu sebentar lalu tekan kategori lagi.');
-  q('xklist').replaceChildren(...list.map(kslide));q('xklist').scrollTop=0;
-  kio=new IntersectionObserver(kwatch,{root:q('xklist'),threshold:[0,.6]});[...q('xklist').children].forEach(s=>kio.observe(s))
- }catch(e){if(my===kseq)kmsg('Gagal memuat video ('+e.message+'). Tekan kategori untuk mencoba lagi.')}}
-q('xkbar').append(...Object.keys(KT).map(n=>{const b=el('button',n);b.onclick=()=>kload(n);return b}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)q('xklist').querySelectorAll('video').forEach(v=>v.pause())});
-q('m3').onclick=()=>{try{window.KhatifyControl.pause()}catch(e){}q('oau').pause();stop();q('md').hidden=true;q('xk').hidden=false;kload('Untukmu')};
-q('kb').onclick=()=>{kclear();q('xk').hidden=true;q('md').hidden=false};
 q('xb').onclick=()=>{stop();q('xm').hidden=true;q('md').hidden=false};
 })();
 </script>
@@ -1256,8 +1206,8 @@ flame();document.addEventListener('visibilitychange',()=>document.hidden||flame(
 <script>
 (()=>{
 const q=i=>document.getElementById(i),go=q('go');let timer;
-const enter=n=>{clearTimeout(timer);go.hidden=true;void go.offsetWidth;go.className=n==='Xsya'?'a':n==='Xtok'?'k':'v';go.innerHTML=document.querySelector(n==='Xsya'?'#m1 svg':n==='Xtok'?'#m3 svg':'#m2 svg').outerHTML+'<b>'+n+'</b>';go.hidden=false;timer=setTimeout(()=>go.hidden=true,1400)};
-q('m1').addEventListener('click',()=>enter('Xsya'));q('m2').addEventListener('click',()=>enter('Xmov'));q('m3').addEventListener('click',()=>enter('Xtok'));
+const enter=n=>{clearTimeout(timer);go.hidden=true;void go.offsetWidth;go.className=n==='Xsya'?'a':'v';go.innerHTML=document.querySelector(n==='Xsya'?'#m1 svg':'#m2 svg').outerHTML+'<b>'+n+'</b>';go.hidden=false;timer=setTimeout(()=>go.hidden=true,1400)};
+q('m1').addEventListener('click',()=>enter('Xsya'));q('m2').addEventListener('click',()=>enter('Xmov'));
 const h=new Date().getHours();q('hi').textContent='Selamat '+(h<11?'pagi':h<15?'siang':h<18?'sore':'malam');
 const net=()=>{q('on').textContent=navigator.onLine?'Online':'Offline';q('on').classList.toggle('no',!navigator.onLine)};
 addEventListener('online',net);addEventListener('offline',net);net();
