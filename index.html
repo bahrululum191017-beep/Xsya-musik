@@ -1024,7 +1024,7 @@ const q=i=>document.getElementById(i),f=q('xf');
 const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const CAT={Semua:'',Live:'live',Musik:'musik indonesia',Karaoke:'karaoke indonesia',Film:'film pendek full movie resmi',Anime:'anime subtitle indonesia resmi',Olahraga:'olahraga highlight',Komedi:'komedi indonesia',Teknologi:'teknologi indonesia',Memasak:'resep masakan',Edukasi:'edukasi indonesia',Otomotif:'otomotif indonesia',Podcast:'podcast indonesia',Vlog:'vlog indonesia',Gaming:'gaming indonesia',Berita:'berita terbaru indonesia'};
+const CAT={Semua:'',Live:'live',Musik:'musik indonesia',Karaoke:'karaoke indonesia',Film:'film pendek full movie resmi',Anime:'anime subtitle indonesia resmi',Olahraga:'olahraga highlight',Komedi:'komedi indonesia',Petualangan:'film petualangan sub indo',Dongeng:'dongeng anak indonesia',Cerita:'cerita pendek indonesia',Teknologi:'teknologi indonesia',Memasak:'resep masakan',Edukasi:'edukasi indonesia',Otomotif:'otomotif indonesia',Podcast:'podcast indonesia',Vlog:'vlog indonesia',Gaming:'gaming indonesia',Berita:'berita terbaru indonesia'};
 let now=null,seq=0;
 const txt=h=>new DOMParser().parseFromString(h,'text/html').body.textContent;
 const dur=d=>{const m=d.match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)||[],h=(+m[1]||0)*24+(+m[2]||0),n=+m[3]||0,z=String(+m[4]||0).padStart(2,'0');return h?h+':'+String(n).padStart(2,'0')+':'+z:n+':'+z};
@@ -1084,14 +1084,61 @@ const set=(c,v)=>cards.forEach(d=>d.querySelector(c).textContent=v);
 const tick=()=>{const n=new Date();set('.j',n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}));set('.t',n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'}))};
 tick();setInterval(tick,1000);
 const desc=c=>c===0?'☀️ Cerah':c<4?'⛅ Berawan':c<50?'🌫️ Berkabut':c<70?'🌧️ Hujan':c<80?'❄️ Salju':c<83?'🌧️ Hujan deras':'⛈️ Badai';
-let pos=null;
-async function weather(){try{const [la,lo,nm]=pos||[-6.2,106.82,'Jakarta'];
- const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,weather_code&timezone=auto');if(!r.ok)throw 0;const c=(await r.json()).current;
- set('.s',Math.round(c.temperature_2m)+'°');set('.k',desc(c.weather_code)+' · '+nm)}catch(e){set('.k','Cuaca tidak tersedia')}}
-const start=()=>{weather();setInterval(weather,18e5)};
-if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude.toFixed(2),p.coords.longitude.toFixed(2),'Lokasimu'];start()},start,{timeout:8000});else start();
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+let pos=load('xwl'),req=0;
+const api=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+async function weather(){const my=++req,[la,lo,nm]=pos||[-6.2,106.82,'Jakarta'];
+ try{const c=(await api('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,weather_code&timezone=auto')).current;
+ if(my!==req)return;set('.s',Math.round(c.temperature_2m)+'°');set('.k',desc(c.weather_code)+' · '+nm)}catch(e){if(my===req){set('.s','--°');set('.k','Cuaca tidak tersedia · '+nm)}}}
+function gps(){if(!navigator.geolocation)return weather();
+ navigator.geolocation.getCurrentPosition(async p=>{const la=p.coords.latitude.toFixed(2),lo=p.coords.longitude.toFixed(2);let nm='Lokasimu';
+  try{const g=await api('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+lo+'&localityLanguage=id');nm=[g.city||g.locality,g.principalSubdivision].filter(Boolean).join(', ')||nm}catch(e){}
+  if(!load('xwl')){pos=[la,lo,nm];weather()}},weather,{timeout:8000})}
+const W='https://api.datawilayah.com/api/',list=j=>Array.isArray(j)?j:j.data;
+const box=document.createElement('div');box.id='wl';box.hidden=true;
+box.innerHTML='<div><h3>Pilih wilayah cuaca</h3><select id="wp" aria-label="Provinsi"></select><select id="wk" aria-label="Kabupaten atau kota"></select><p id="ws" role="status"></p><button id="wo">Pakai wilayah ini</button><button id="wg">Pakai lokasi saya</button><button id="wx">Tutup</button></div>';
+document.body.append(box);
+const $=i=>document.getElementById(i),msg=t=>$('ws').textContent=t;
+const fill=(el,a,t)=>{el.replaceChildren(new Option(t,''),...a.map(v=>new Option(v.nama_wilayah,v.kode_wilayah)))};
+async function openPick(){box.hidden=false;if($('wp').options.length>1)return;fill($('wp'),[],'Pilih provinsi');fill($('wk'),[],'Pilih kabupaten/kota');msg('Memuat provinsi…');
+ try{fill($('wp'),list(await api(W+'provinsi.json')),'Pilih provinsi');msg('')}catch(e){msg('Gagal memuat daftar, cek koneksi')}}
+$('wp').onchange=async()=>{const id=$('wp').value;fill($('wk'),[],'Pilih kabupaten/kota');if(!id)return;msg('Memuat…');
+ try{const a=list(await api(W+'kabupaten_kota/'+id+'.json'));if($('wp').value!==id)return;fill($('wk'),a,'Pilih kabupaten/kota');msg('')}catch(e){msg('Gagal memuat, coba lagi')}};
+$('wo').onclick=async()=>{if(!$('wk').value)return msg('Pilih provinsi dan kabupaten/kota dulu');
+ const text=el=>el.options[el.selectedIndex].text,kab=text($('wk')).replace(/^KAB\.\s*/i,'Kabupaten '),prov=text($('wp'));msg('Mencari lokasi…');
+ try{let r=await api('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q='+encodeURIComponent(kab+', '+prov));
+  if(!r[0])r=await api('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q='+encodeURIComponent(kab.replace(/^(Kabupaten|Kota)\s+/i,'')+', '+prov));
+  if(!r[0])return msg('Wilayah tidak ditemukan');
+  pos=[(+r[0].lat).toFixed(2),(+r[0].lon).toFixed(2),kab.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())];
+  try{localStorage.setItem('xwl',JSON.stringify(pos))}catch(e){}
+  box.hidden=true;msg('');set('.k','Memuat cuaca');weather()}catch(e){msg('Gagal mencari, cek koneksi')}};
+$('wg').onclick=()=>{try{localStorage.removeItem('xwl')}catch(e){}pos=null;box.hidden=true;set('.k','Memuat cuaca');gps()};
+$('wx').onclick=()=>box.hidden=true;
+cards.forEach(d=>{const c=d.querySelector('.c');c.style.cursor='pointer';c.title='Ganti wilayah';c.onclick=openPick});
+if(pos)weather();else gps();
+setInterval(weather,18e5);
+// Api hari login: dihitung satu kali per tanggal di perangkat ini
+const fl=document.createElement('div');fl.id='fl';
+fl.innerHTML='<svg viewBox="0 0 24 30" aria-hidden="true"><path class="o" d="M12 1C14 8 22 11 22 19a10 10 0 0 1-20 0c0-4 2-7 4-9 0 3 1 4 3 5C8 9 10 5 12 1z"/><path class="in" d="M12 15c1 4 5 5 5 9a5 5 0 0 1-10 0c0-3 3-5 5-9z"/></svg><span></span>';
+cards[0].before(fl);
+function flame(){const d=new Date().toLocaleDateString('sv');let v=load('xfl')||{n:0,d:''};
+ if(v.d!==d){v={n:v.n+1,d};try{localStorage.setItem('xfl',JSON.stringify(v))}catch(e){}}
+ const n=v.n,c=n>=100?'#34d399':n>=30?'#4da3ff':n>=14?'#a78bfa':n>=7?'#ff3d5a':n>=3?'#ffb020':n>=1?'#ff7a2f':'#555a66';
+ fl.style.setProperty('--f',c);fl.classList.toggle('off',!n);fl.querySelector('span').textContent=n?n+' hari login':'Api padam'}
+flame();document.addEventListener('visibilitychange',()=>document.hidden||flame());
 })();
 </script>
+<style>
+#fl{display:flex;align-items:center;gap:10px;margin:8px 22px 0;font-weight:700}
+#fl svg{width:40px;height:50px;transform-origin:50% 100%;fill:var(--f);filter:drop-shadow(0 0 8px var(--f))}
+#fl .in{fill:#fff8;}#fl.off svg{filter:none}#fl.off .in{fill:none}
+@media (prefers-reduced-motion:no-preference){#fl:not(.off) svg{animation:flk .9s ease-in-out infinite alternate}
+@keyframes flk{from{transform:scale(1,.94) rotate(-3deg)}to{transform:scale(.95,1.08) rotate(3deg)}}}
+#wl{position:fixed;inset:0;z-index:9999;background:#000a;display:flex;align-items:flex-end}#wl[hidden]{display:none}
+#wl>div{width:100%;background:#14161d;color:#fff;border-radius:24px 24px 0 0;padding:20px}
+#wl select,#wl button{display:block;width:100%;margin:8px 0;padding:14px;border-radius:14px;border:1px solid #333;background:#21232e;color:#fff;font:inherit}
+#wl #wo{background:#fff;color:#000;font-weight:700}
+</style>
 <div id="go" aria-hidden="true" hidden></div>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
 <style>
