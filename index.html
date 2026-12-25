@@ -714,7 +714,7 @@ const _pm=playMood;playMood=function(q){return q==='__hits'?playHits():_pm(q)};
 
 /* Geser layar antar tab (HP) */
 let tx=0,ty=0,tOK=false;
-addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tOK=!e.target.closest('.hrow,.chips,input,.np,.modal,.seg,textarea')},{passive:true});
+addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tOK=!e.target.closest('.xtools-page,.xt-cats,.hrow,.chips,input,.np,.modal,.seg,textarea')},{passive:true});
 addEventListener('touchend',e=>{if(!tOK)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
   if(Math.abs(dx)<80||Math.abs(dy)>50||$('#np').classList.contains('open')||$('#modal').classList.contains('open'))return;
   const i=ORDER.indexOf(view==='detail'?'lib':view)+(dx<0?1:-1);if(i<0||i>=ORDER.length)return;view=ORDER[i];sfx('nav');render()},{passive:true});
