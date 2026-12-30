@@ -327,6 +327,16 @@ const m={name:'Xsya Musik',short_name:'Xsya',start_url:o+'/',scope:o+'/',display
 icons:i.flatMap(([n,src])=>['any','maskable'].map(purpose=>({src,sizes:n+'x'+n,type:'image/png',purpose})))};
 const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l)})();
 </script>
+<style id="intro-halus">
+.splash{background:#0a0a13!important;transition:opacity .35s linear!important;contain:strict}
+.splash.out{opacity:0;transform:none!important;filter:none!important;pointer-events:none}
+.splash .vin{animation:iv .7s cubic-bezier(.2,.8,.2,1) both!important;will-change:transform,opacity}
+.splash .brand,.splash .tag{animation:it .5s ease-out .25s both!important;filter:none!important;text-shadow:none!important}
+.splash .brand{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff}
+@keyframes iv{from{opacity:0;transform:scale(.85) rotate(-90deg)}to{opacity:1;transform:none}}
+@keyframes it{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.splash *{animation:none!important}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -657,7 +667,7 @@ applySet();pp();
 S.hist=S.hist||[];S.last=S.last||null;
 const LOGO=`<img src="${DEF_AV}" alt="Logo Xsya" style="width:100%;height:100%;border-radius:50%;display:block">`;
 document.querySelectorAll('[data-logo]').forEach(e=>e.innerHTML=LOGO);
-setTimeout(()=>{const s=$('#splash');s.classList.add('out');setTimeout(()=>s.remove(),900)},2400);
+setTimeout(()=>{const s=$('#splash');s.classList.add('out');setTimeout(()=>s.remove(),350)},1150);
 
 /* Bridge: disiapkan untuk wrapper Android di masa depan (WebView/Capacitor) */
 const Bridge={emit(n,d){try{dispatchEvent(new CustomEvent('khatify:'+n,{detail:d}))}catch(e){}try{window.KhatifyAndroid&&window.KhatifyAndroid[n]&&window.KhatifyAndroid[n](JSON.stringify(d))}catch(e){}}};
