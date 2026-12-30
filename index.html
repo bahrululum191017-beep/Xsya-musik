@@ -336,6 +336,36 @@ const l=document.createElement('link');l.rel='manifest';l.href='data:application
 @keyframes iv{from{opacity:0;transform:scale(.85) rotate(-90deg)}to{opacity:1;transform:none}}
 @keyframes it{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.splash *{animation:none!important}}
+/* intro Xsya 2 dtk, mulai setelah halaman siap (class .go) */
+#splash{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0a0d12;color:#fff}
+.mz-logo{display:flex;align-items:center;gap:10px;animation:mzIn .45s ease-out both}
+.mz-logo img{width:150px;height:150px;margin:-19px;clip-path:circle(36.7%);animation:mzSpin .9s cubic-bezier(.2,.7,.2,1) both}
+.mz-logo i{width:14px;height:92px;background:#4cc3ff;clip-path:polygon(100% 0,100% 7%,35% 24%,35% 76%,100% 93%,100% 100%,0 80%,0 20%);animation:mzL .7s ease-in-out .4s 2 alternate}
+.mz-logo i:last-child{scale:-1 1}
+.mz-name{color:#f2eee3;font-size:32px;font-weight:800;animation:mzUp .4s ease-out .2s both}
+.mz-name b{color:#4cc3ff}
+.mz-sub{font-size:12px;color:#8fa3b5;animation:mzUp .4s ease-out .35s both}
+.mz-bar{display:flex;gap:4px;margin-top:6px}
+.mz-bar s{width:12px;height:11px;background:#4cc3ff;animation:mzBlk .15s linear both}
+.mz-bar s:nth-child(1){animation-delay:0.35s}
+.mz-bar s:nth-child(2){animation-delay:0.46s}
+.mz-bar s:nth-child(3){animation-delay:0.57s}
+.mz-bar s:nth-child(4){animation-delay:0.68s}
+.mz-bar s:nth-child(5){animation-delay:0.79s}
+.mz-bar s:nth-child(6){animation-delay:0.90s}
+.mz-bar s:nth-child(7){animation-delay:1.01s}
+.mz-bar s:nth-child(8){animation-delay:1.12s}
+.mz-bar s:nth-child(9){animation-delay:1.23s}
+.mz-bar s:nth-child(10){animation-delay:1.34s}
+.mz-bar s:nth-child(11){animation-delay:1.45s}
+@keyframes mzSpin{from{transform:rotate(-360deg)}}
+@keyframes mzIn{from{opacity:0;transform:scale(.7)}}
+@keyframes mzL{to{transform:translateX(-4px);opacity:.55}}
+@keyframes mzUp{from{opacity:0;transform:translateY(10px)}}
+@keyframes mzBlk{from{opacity:.12}}
+#splash:not(.go) *{animation-play-state:paused!important}
+#splash.go{animation:splashOut .3s linear 1.7s forwards}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
 </style>
 </head>
 <body>
@@ -411,7 +441,7 @@ const l=document.createElement('link');l.rel='manifest';l.href='data:application
 <div id="modal" class="modal"><div class="msheet glass" id="ms"></div></div>
 <div id="toast" class="toast glass" role="status"></div>
 <input type="file" id="bk" accept="application/json" hidden><input type="file" id="avf" accept="image/*" hidden>
-<div id="splash" class="splash"><div class="vin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="68 68 376 376"><circle cx="256" cy="256" r="188" fill="#141414"/><circle cx="256" cy="256" r="166" fill="none" stroke="#3a3a3a" stroke-width="1.5"/><circle cx="256" cy="256" r="146" fill="none" stroke="#3a3a3a" stroke-width="1.5"/><circle cx="256" cy="256" r="126" fill="none" stroke="#3a3a3a" stroke-width="1.5"/><circle cx="256" cy="256" r="100" fill="#f2eee3"/><path d="M218 214L294 298M294 214L218 298" stroke="#141414" stroke-width="26"/><circle cx="256" cy="256" r="6" fill="#f2eee3"/></svg></div><div class="brand">Xsya</div><p class="tag">Musik dalam kaca cair</p><i class="sp-bar"></i></div>
+<div id="splash"><div class="mz-logo"><i></i><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzRjYzNmZiIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTg4IiBmaWxsPSIjMTQxNDE0Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIxNjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNhM2EzYSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjE0NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2EzYTNhIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTI2IiBmaWxsPSJub25lIiBzdHJva2U9IiMzYTNhM2EiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIxMDAiIGZpbGw9IiNmMmVlZTMiLz48cGF0aCBkPSJNMjE4IDIxNEwyOTQgMjk4TTI5NCAyMTRMMjE4IDI5OCIgc3Ryb2tlPSIjMTQxNDE0IiBzdHJva2Utd2lkdGg9IjI2Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSI2IiBmaWxsPSIjZjJlZWUzIi8+PC9zdmc+" alt="Logo Xsya"><i></i></div><div class="mz-name">X<b>sya</b></div><div class="mz-sub">Musik dalam kaca cair</div><div class="mz-bar"><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s></div></div>
 <script>
 const DEFAULT_KEY='AIzaSyB6HMNcksn8PfOwYuHoggP043tyTxtSLCA';
 const $=s=>document.querySelector(s);
@@ -667,7 +697,8 @@ applySet();pp();
 S.hist=S.hist||[];S.last=S.last||null;
 const LOGO=`<img src="${DEF_AV}" alt="Logo Xsya" style="width:100%;height:100%;border-radius:50%;display:block">`;
 document.querySelectorAll('[data-logo]').forEach(e=>e.innerHTML=LOGO);
-setTimeout(()=>{const s=$('#splash');s.classList.add('out');setTimeout(()=>s.remove(),350)},1150);
+(()=>{const start=()=>setTimeout(()=>requestAnimationFrame(()=>{const s=$('#splash');if(!s)return;s.classList.add('go');setTimeout(()=>s.remove(),2000)}),250);
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start()})();
 
 /* Bridge: disiapkan untuk wrapper Android di masa depan (WebView/Capacitor) */
 const Bridge={emit(n,d){try{dispatchEvent(new CustomEvent('khatify:'+n,{detail:d}))}catch(e){}try{window.KhatifyAndroid&&window.KhatifyAndroid[n]&&window.KhatifyAndroid[n](JSON.stringify(d))}catch(e){}}};
