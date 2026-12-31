@@ -1552,7 +1552,7 @@ body:has(#view.xtools-page) #nav{display:none!important}
   const btn=(label,action='run')=>`<button class="xt-action" data-xt-action="${action}">${label}</button>`;
   switch(id){
    case 'jayreact': body=`<p>Mrz React — fitur asli dari file kedua.</p><iframe id="jay-react-frame" title="Mrz React" loading="eager" style="display:block;width:100%;height: min(82vh, 900px);min-height:680px;border:0;border-radius:18px;background:#0b0b0f"></iframe>`;break;
-   case 'clone': body=`<p>Untuk mencadangkan atau memulihkan website milikmu sendiri. Centang pernyataan izin dulu.</p><label style="display:flex;gap:8px;align-items:center"><input id="xt-clok" type="checkbox"> Saya pemilik website ini atau punya izin menyalinnya.</label>${field('Alamat website','https://contoh.com','url')}<label>Kedalaman tautan <select id="xt-depth"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option></select></label><div class="xt-row">${btn('Ambil HTML','clone-html')}${btn('Full clone (ZIP)','clone-zip')}${btn('Scan aset','clone-scan')}${btn('Buka & pratinjau','clone-view')}${btn('Simpan URL sebagai catatan','clone-note')}</div><p class="xt-note">Hanya untuk website sendiri. Website tanpa izin CORS tidak bisa diambil.</p><p><b>Checklist pemulihan</b><br>1. Domain: amankan akun registrar dan DNS.<br>2. Hosting: cek deploy lama di Vercel.<br>3. File dan database: ambil versi lama dari GitHub dan backup Firebase.<br>4. Keamanan: ganti sandi, aktifkan 2FA, keluarkan sesi asing.</p><input id="xt-file" type="file" accept=".html,.htm,text/html">${btn('Simpan salinan file yang sudah ada','clone-file')}<div class="xt-output" id="xt-out"></div>`;break;
+   case 'clone': body=`<p>Untuk mencadangkan atau memulihkan website milikmu sendiri. Centang pernyataan izin dulu.</p><label style="display:flex;gap:8px;align-items:center"><input id="xt-clok" type="checkbox"> Saya pemilik website ini atau punya izin menyalinnya.</label>${field('Alamat website','https://contoh.com','url')}<label>Kedalaman tautan <select id="xt-depth"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option></select></label><div class="xt-row">${btn('Ambil HTML','clone-html')}${btn('Full clone (ZIP)','clone-zip')}${btn('Scan aset','clone-scan')}${btn('Buka & pratinjau','clone-view')}${btn('Simpan URL sebagai catatan','clone-note')}</div><button type="button" id="xt-open" style="width:100%;padding:14px;margin:8px 0;border:0;border-radius:14px;background:#5ee6cc;color:#062a27;font-weight:700">📂 Buka hasil download</button><p class="xt-note">Hanya untuk website sendiri. Website tanpa izin CORS tidak bisa diambil.</p><p><b>Checklist pemulihan</b><br>1. Domain: amankan akun registrar dan DNS.<br>2. Hosting: cek deploy lama di Vercel.<br>3. File dan database: ambil versi lama dari GitHub dan backup Firebase.<br>4. Keamanan: ganti sandi, aktifkan 2FA, keluarkan sesi asing.</p><input id="xt-file" type="file" accept=".html,.htm,text/html">${btn('Simpan salinan file yang sudah ada','clone-file')}<div class="xt-output" id="xt-out"></div>`;break;
    case 'caption':body=`<p>Ambil caption video TikTok lewat tikwm.com.</p>${field('Link video TikTok','Tempel link video','url')}${btn('Ambil Caption')}<div class="xt-output" id="xt-out"></div>`;break;
    case 'react':{const em=['😀','😄','😊','😁','😂','😅','😭','🤣','🙂','☺️','😇','🙃','😉','😌','😍','🥰','😘','😗'];body=`<p class="xt-note">Mengirim reaksi lewat API pihak ketiga tak resmi berarti memalsukan interaksi di saluran orang lain, jadi tombol kirim-otomatis tidak dibuatkan di sini. Pilih emoji di bawah, lalu kamu yang kirim sendiri reaksinya di WhatsApp.</p>${field('Link saluran WhatsApp','https://whatsapp.com/channel/...','url')}<label>Emoji reaksi</label><div class="xt-emoji-grid">${em.map(e=>`<button type="button" class="xt-emoji" data-emoji="${e}">${e}</button>`).join('')}</div>${btn('Buka Saluran WhatsApp')}`;break;}
    case 'tiktok':body=`<p>Ambil video TikTok tanpa watermark lewat tikwm.com.</p>${field('Link video TikTok','Tempel link vt.tiktok.com','url')}${btn('Ambil Video')}<div class="xt-output" id="xt-out"></div>`;break;
@@ -2020,5 +2020,38 @@ html,body.xt-on{overflow-x:hidden;max-width:100%}
 #xr button.v{content-visibility:auto;contain-intrinsic-size:auto 280px;transition:none!important;background:#23232f!important}
 #xn{background:#22222e!important}
 </style>
+<script>
+(function(){
+const mk=(t,css,txt)=>{const e=document.createElement(t);e.style.cssText=css||'';if(txt)e.textContent=txt;return e};
+const BTN='display:block;width:100%;box-sizing:border-box;text-align:left;padding:13px;margin:6px 0;border:0;border-radius:12px;background:#1d3b3b;color:#fff';
+const lib=()=>window.JSZip?Promise.resolve():new Promise((ok,no)=>{const t=mk('script');t.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';t.onload=ok;t.onerror=()=>{t.remove();no(new Error('butuh internet untuk membuka ZIP'))};document.head.append(t)});
+function panel(title){const w=mk('div','position:fixed;inset:0;z-index:10000;background:#0b1c1e;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)');
+ const head=mk('div','display:flex;gap:8px;align-items:center;padding:10px');const x=mk('button','padding:10px 16px;border:0;border-radius:99px;background:#5ee6cc;color:#062a27;font-weight:700','✕ Tutup');x.onclick=()=>w.remove();
+ head.append(x,mk('b','flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis',title));const body=mk('div','flex:1;overflow:auto;padding:0 10px');w.append(head,body);document.body.append(w);return body}
+function show(title,type,data){const body=panel(title);let v;
+ if(type==='img'){v=mk('img','max-width:100%');v.src=data}
+ else if(type==='html'){v=mk('iframe','width:100%;height:98%;border:0;background:#fff');v.setAttribute('sandbox','allow-scripts');v.srcdoc=data}
+ else v=mk('pre','white-space:pre-wrap;word-break:break-all;font-size:12px',data);
+ body.append(v)}
+const ext=n=>n.split('.').pop().toLowerCase();
+const IMG={png:'png',jpg:'jpeg',jpeg:'jpeg',gif:'gif',webp:'webp',svg:'svg+xml'};
+const img=async f=>'data:image/'+IMG[ext(f.name)]+';base64,'+await f.async('base64');
+async function page(zip,html){const d=new DOMParser().parseFromString(html,'text/html');const all=Object.values(zip.files).filter(f=>!f.dir);
+ const find=u=>{const n=(u||'').split(/[?#]/)[0].split('/').pop();return n&&all.find(f=>f.name.split('/').pop()===n)};
+ for(const l of d.querySelectorAll('link[rel="stylesheet"]')){const f=find(l.getAttribute('href'));if(f){const c=d.createElement('style');c.textContent=await f.async('string');l.replaceWith(c)}}
+ for(const i of d.querySelectorAll('img[src]')){const f=find(i.getAttribute('src'));if(f&&IMG[ext(f.name)])i.setAttribute('src',await img(f))}
+ return '<!doctype html>'+d.documentElement.outerHTML}
+async function open(file){
+ try{
+  if(ext(file.name)==='zip'){await lib();const zip=await JSZip.loadAsync(file);const body=panel(file.name);
+   for(const f of Object.values(zip.files).filter(f=>!f.dir)){const b=mk('button',BTN,f.name);b.onclick=async()=>{const e=ext(f.name);
+     if(IMG[e])show(f.name,'img',await img(f));else if(e==='html'||e==='htm')show(f.name,'html',await page(zip,await f.async('string')));else show(f.name,'text',await f.async('string'))};body.append(b)}
+  }else if(IMG[ext(file.name)]){const r=new FileReader();r.onload=()=>show(file.name,'img',r.result);r.readAsDataURL(file)}
+  else show(file.name,/html?$/.test(ext(file.name))?'html':'text',await file.text());
+ }catch(e){alert('File tidak bisa dibuka: '+e.message)}
+}
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#xt-open'))return;const i=mk('input','display:none');i.type='file';i.onchange=()=>{if(i.files[0])open(i.files[0]);i.remove()};document.body.append(i);i.click()});
+})();
+</script>
 </body>
 </html>
